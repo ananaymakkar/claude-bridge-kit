@@ -321,8 +321,9 @@ When you finish or stop:
   # start it again by itself (three tries at most, so a stubborn failure still
   # ends up in front of the owner).
   if [ "$timed_out" = "0" ] && [ "$iserr" = "true" ] && grep -qiE 'Failed to authenticate|claude auth login|not logged in|Invalid API key|OAuth token has expired' "$out" 2>/dev/null; then
-    tries=$(cat "$SYS/NEEDS-LOGIN" 2>/dev/null); tries=$(( ${tries:-0} + 1 ))
-    echo "$tries" > "$SYS/NEEDS-LOGIN"
+    tries=$(cat "$LOCK/auth-fails" 2>/dev/null); tries=$(( ${tries:-0} + 1 ))
+    echo "$tries" > "$LOCK/auth-fails"
+    : > "$SYS/NEEDS-LOGIN"
     if [ "$tries" -le 3 ]; then
       set_field "$t" Status "open"
       add_line "$t" "- Runner ($(now_local)): Claude Code is signed out on this Mac, so this did not run. It starts by itself once someone signs in again (in Terminal: claude auth login)."
@@ -332,7 +333,7 @@ When you finish or stop:
       return
     fi
   elif [ "$timed_out" = "0" ] && [ "$iserr" != "true" ] && [ "$code" = "0" ]; then
-    rm -f "$SYS/NEEDS-LOGIN"
+    rm -f "$SYS/NEEDS-LOGIN" "$LOCK/auth-fails"
   fi
 
   if [ "$timed_out" = "1" ]; then
@@ -498,6 +499,8 @@ while :; do
   else
     PAUSED_SAID=0
     [ "${LOGIN_SAID:-0}" = "1" ] && { say "Claude Code is signed in again."; LOGIN_SAID=0; }
+    # Signed in again (or the flag is stale): clear it, so nothing reports "signed out".
+    [ -f "$SYS/NEEDS-LOGIN" ] && rm -f "$SYS/NEEDS-LOGIN"
     started=0
     for t in "$TASKS"/*.md; do
       [ -f "$t" ] || continue

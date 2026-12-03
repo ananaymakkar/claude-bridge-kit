@@ -12,7 +12,7 @@
 - **Housekeeping.** Old log entries move to `log-archive/` and old finished tasks to `tasks/done/` by themselves.
 - **Fixed: false "could not merge" alarms.** A lost internet connection was reported as a merge clash, with a notification each hour. It is now noted once, quietly, and retried.
 - **Fixed: finished tasks lost their closing lines.** A variable clash meant the "finished" line and the "continue this session" command were never written to the task file, and the closing notification could be wrong.
-- **Signed out is handled.** When Claude Code's command-line sign-in expires, the task stays open and starts by itself after `claude auth login`.
+- **Signed out is handled.** When Claude Code's command-line sign-in expires, the task stays open and starts by itself after `claude auth login`. The "signed out" notice clears as soon as the sign-in is seen, not only after the next finished task.
 - The private-repo check is repeated every hour. A check that could not reach GitHub at start-up is asked again later instead of switching the backup off for the whole session.
 - Settings added to `_system/config.sh`: `MAX_PARALLEL`, `NOTIFICATIONS`, `OWNER_NAME`, `SHARED_NOTES`.
 

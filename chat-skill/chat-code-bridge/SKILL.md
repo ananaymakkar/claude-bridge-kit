@@ -15,7 +15,7 @@ The user's Claude Code sessions run on their Mac and keep their own memory in ~/
 ## 2. Before answering about a project
 Read, in this order:
 1. projects.md, for the folder, stack, status file and rules file.
-2. The top of log.md, for recent Claude Code work.
+2. The top of log.md, for recent Claude Code work. Older entries are in log-archive/<YYYY-MM>.md.
 3. notes/<project>.md and notes/_all-projects.md.
 4. The status or rules files that projects.md names, when they matter.
 
@@ -28,6 +28,12 @@ Read git history only with `GIT_OPTIONAL_LOCKS=0 git --no-optional-locks -C <rep
 - Write the file under a name that starts with "_" and rename it when it is complete, so the runner never picks up a half-written task.
 - "Run: auto" makes the runner start Claude Code on it within a minute, when the runner is running. Use it only for clear tasks worth doing unattended, because runs use the user's Claude plan. Otherwise use "Run: manual" and tell the user in one line: open Claude Code on that project and say "do the chat tasks".
 - Do not edit files inside the project folders yourself. Claude Code owns them.
+
+## 3a. Approvals, repeating tasks and the waiting list
+- "What is waiting on me?": read WAITING.md first if it exists (its "Updated:" line says how fresh it is), then any task whose Status starts with "waiting on".
+- When the user gives their OK in chat for a task that is waiting on them: add a line `Approved: "<their words>" (<date>, in chat)` under the task's header lines and set `Status: approved`. Tell them in one line that nothing deploys by itself: the next Claude Code session on that project finishes it when they say go there.
+- To make a task repeat: put it in tasks/repeat/<project>-<short-name>.md with a line such as `Repeat: daily 10:00`, `Repeat: weekly mon 09:00` or `Repeat: monthly 1 09:00`. The runner files a dated copy each time it falls due. To stop it, delete that file.
+- If _system/NEEDS-LOGIN exists, Claude Code is signed out on the Mac and no "Run: auto" task can start: tell the user to run `claude auth login` in Terminal.
 
 ## 4. Recording decisions
 When the user makes a decision or sets a rule for a project in chat, add one dated line under "From chat" in notes/<project>.md (create it from notes/_TEMPLATE.md if it is missing). If it changes an earlier line, edit that line instead of adding a contradiction. Say in one short line that it is noted for Claude Code.

@@ -7,7 +7,7 @@ Workspace: separate
 From: Claude chat, <date>
 Owner's go-ahead: <their words and date, or "not needed">
 
-(Run: auto means the runner starts Claude Code on it by itself. Run: manual means it waits until the owner opens Claude Code and says "do the chat tasks". Workspace: separate means a new git worktree, so the project's main folder stays untouched. Workspace: main means the project folder itself. Optional: a "Model:" line, such as opus or sonnet.)
+(Run: auto means the runner starts Claude Code on it by itself. Run: manual means it waits until the owner opens Claude Code and says "do the chat tasks". Workspace: separate means a new git worktree, so the project's main folder stays untouched. Workspace: main means the project folder itself. Optional: a "Model:" line, such as opus or sonnet. When the owner gives their OK in chat for a task that is waiting on them, chat adds a line 'Approved: "<their words>" (<date>, in chat)' here and sets Status to approved. Repeating tasks live in tasks/repeat/ with a "Repeat:" line; see README.md.)
 
 ## Brief
 - **What to do:** <the task, with files, pages or URLs>

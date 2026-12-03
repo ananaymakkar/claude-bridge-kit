@@ -22,7 +22,7 @@
 
 4. **Sync the other way.** Read every "From chat" section. Add each item that is missing from your rules to the right place (the project's rules doc or your memory) and mark it "synced <date>". If a chat item contradicts your rules, change neither and list it for the owner.
 
-5. **GitHub copy and runner.** These are optional and set up by the owner running `bash ~/Developer/claude-bridge/_system/install.sh` in Terminal. If ~/Developer/claude-bridge has no git remote yet, mention it once. Do not push the bridge yourself: the runner syncs it.
+5. **GitHub copy, runner and session briefing.** These are optional and set up by the owner running `bash ~/Developer/claude-bridge/_system/install.sh` in Terminal (or `bash install.sh` in the kit folder, which does everything). If ~/Developer/claude-bridge has no git remote yet, mention it once. Do not push the bridge yourself: the runner syncs it.
 
 6. **Write the first log entry** at the top of log.md: "setup done", plus anything from step 4 that needs the owner's decision.
 

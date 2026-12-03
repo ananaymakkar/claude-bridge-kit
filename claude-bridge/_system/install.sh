@@ -1,6 +1,7 @@
 #!/bin/bash
 # One-time setup for the Claude bridge: checks Claude Code, backs the bridge up to a
-# private GitHub repo, and starts the runner.
+# private GitHub repo, starts the runner as a background service, and adds the
+# session briefing.
 # Run it in Terminal:  bash ~/Developer/claude-bridge/_system/install.sh
 # Safe to run again: it skips whatever is already done.
 
@@ -160,6 +161,7 @@ ok "Runner ready: $SYS/runner.sh"
 
 # ---------------------------------------------------------------- 5
 step "5. Start the runner"
+chmod +x "$SYS/service.sh" "$SYS/run-as-service.sh" "$SYS/session-brief.sh" 2>/dev/null
 running=""
 if [ -f "$SYS/.runner.lock/pid" ]; then
   p=$(cat "$SYS/.runner.lock/pid" 2>/dev/null)
@@ -167,17 +169,47 @@ if [ -f "$SYS/.runner.lock/pid" ]; then
 fi
 if [ -n "$running" ]; then
   ok "The runner is already running (process $running)."
-elif ask "Start the runner now in a new Terminal window? [Y/n]" y; then
-  open "$cmd" && ok "Started in a new Terminal window. Keep that window open (it can sit in the background)."
-else
-  info "Start it any time by double-clicking: $cmd"
-fi
-if ask "Start the runner automatically every time you log in to this Mac? [y/N]" n; then
-  if osascript -e "tell application \"System Events\" to make login item at end with properties {path:\"$cmd\", hidden:false}" >/dev/null 2>&1; then
-    ok "Added to your Login Items."
+elif [ "$(uname)" = "Darwin" ] && ask "Run the runner in the background from now on (it starts at login, no Terminal window)? [Y/n]" y; then
+  if bash "$SYS/service.sh" install >/dev/null 2>&1; then
+    ok "The runner is running in the background. Check it any time: bash $SYS/service.sh status"
   else
-    warn "macOS did not allow adding it automatically."
-    info "Add it by hand: System Settings, General, Login Items, the + button, then choose $cmd"
+    warn "The background service did not start. See $SYS/runs/runner-service.log"
+    info "You can still start the runner by double-clicking: $cmd"
+  fi
+else
+  info "Start it any time by double-clicking: $cmd (keep that Terminal window open)"
+  info "Or run it in the background later: bash $SYS/service.sh install"
+fi
+
+# ---------------------------------------------------------------- 6
+step "6. Briefing for every new Claude Code session"
+SETTINGS="$HOME/.claude/settings.json"
+if grep -q "session-brief.sh" "$SETTINGS" 2>/dev/null; then
+  ok "Already set up in $SETTINGS"
+elif ! command -v python3 >/dev/null 2>&1; then
+  warn "python3 is not installed, so this step was skipped."
+  info "Ask Claude Code: \"add a SessionStart hook that runs ~/Developer/claude-bridge/_system/session-brief.sh\""
+elif ask "Tell each new Claude Code session its project's chat decisions and open tasks by itself? [Y/n]" y; then
+  if python3 - "$SETTINGS" <<'PY'
+import json, os, sys
+path = sys.argv[1]
+data = {}
+if os.path.exists(path):
+    with open(path) as f:
+        data = json.load(f)      # stops here, changing nothing, if the file is not valid JSON
+hook = {"type": "command", "command": '/bin/bash "$HOME/Developer/claude-bridge/_system/session-brief.sh"', "timeout": 10}
+data.setdefault("hooks", {}).setdefault("SessionStart", []).append({"hooks": [hook]})
+os.makedirs(os.path.dirname(path), exist_ok=True)
+tmp = path + ".bridge-tmp"
+with open(tmp, "w") as f:
+    json.dump(data, f, indent=2)
+    f.write("\n")
+os.replace(tmp, path)
+PY
+  then
+    ok "Added one SessionStart hook to $SETTINGS (it only reads the bridge and prints a short briefing)."
+  else
+    warn "Could not change $SETTINGS (it may not be valid JSON). Nothing was changed."
   fi
 fi
 

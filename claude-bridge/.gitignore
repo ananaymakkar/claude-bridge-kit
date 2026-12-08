@@ -1,0 +1,22 @@
+.DS_Store
+_system/runs/
+_system/.runner.lock/
+__pycache__/
+*.pyc
+*.swp
+*~
+# Temporary files the runner and housekeeping write while they change a file
+.tmp-*
+# Personal notes stay on this Mac and never go to GitHub: a folder named
+# private/ at any depth
+private/
+# Secrets never go to GitHub
+.env
+.env.*
+*.pem
+*.key
+*.p12
+# This Mac's own state
+_system/NEEDS-LOGIN
+_system/PAUSE
+_system/STOPPED
